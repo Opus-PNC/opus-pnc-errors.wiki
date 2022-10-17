@@ -1,1 +1,0 @@
-Custom footer here.  Hello world!
