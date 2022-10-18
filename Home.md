@@ -89,7 +89,7 @@ The Peltier chiller is kept at a cold temperature in order to dry the incoming f
 | 1E | Not initialized | The chiller firmware control loop was not initialized, so it was unable to control the temperature.  This is a firmware error, and should not happen in a production unit.
 | 1F | Failed to turn off | Not used.  See error code 00.
 
-### 20..21 - Abs Pressure Sensors
+### 20..21 - Pressure Sensors
 
 There are two absolute pressure sensors, one in the fresh air flow path from air inlet to the probe tip, and the other in the measured gas flow path that runs back from the probe tip through the PN measuring chamber and out the outlet.  Both sensors are checked during the boot up process to check if their pressures are within the expected range of pressures for the altitudes the instrument is designed for.
 
@@ -100,7 +100,7 @@ Note that this check only occurs during boot.  It is expected that the probe is 
 | 20 | Fresh air pressure out of range | The pressure reading during boot outside of the allowed 600 to 1200 mbar range.
 | 21 | Measured gas pressure out of range | The pressure reading during boot outside of the allowed 600 to 1200 mbar range.
 
-### 22..24 - Measured Gas Massflow
+### 22..24 - Measured Gas Flow
 
 A digital massflow sensor is used to measure the flow created by the associated pump.  The flow rates are reported in standard L/min, flow corrected to the STP (standard temperature and pressure).  The following errors indicate problems with the sensor or pump.
 
@@ -113,7 +113,7 @@ A digital massflow sensor is used to measure the flow created by the associated 
 | 24 | Flow not zero | Set during boot if the flow is not zero (+/- 0.015 standard L/min) when the pumps were turned off for the zero flow test.
 | | | Similar to the boot test, this error may also be set at the beginning of a leak test when the pumps are turned off yet the flow sensor reads higher than 0.01 sL/min.
 
-### 25..27 - Fresh Air Massflow
+### 25..27 - Fresh Air Flow
 
 A digital massflow sensor is used to measure the flow created by the associated pump.  The flow rates are reported in standard L/min, flow corrected to the STP (standard temperature and pressure).  The following errors indicate problems with the sensor or pump.
 
