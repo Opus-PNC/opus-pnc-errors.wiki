@@ -20,8 +20,11 @@ The codes for the first byte (two digits) are:
 
 ## Error Codes
 
-| Category | Code | Operating Mode or Source |
-|:--------:|:----:|--------------------------|
-| Peripheral on/off| | |
-| | 00 | Failed to turn peripheral off |
-| | 00 | Failed to turn peripheral off |
+The error codes are grouped into categories:
+
+### Peripheral Control
+
+| Code | Operating Mode or Source |
+|:----:|--------------------------|
+| 00 | Failed to turn peripheral off |
+| 00 | Failed to turn peripheral off |
