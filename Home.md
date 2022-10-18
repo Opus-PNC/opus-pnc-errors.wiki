@@ -1,8 +1,8 @@
 # PNC Error Codes
 
-The PNC bench reports error codes in the form of 4 hexadecimal digits, e.g.| `220E`.  The first byte of the error code indicates the mode the bench was in at the time of the error.  The second byte is the most important, indicating the actual error.  The mode and error codes are listed individually.
+The PNC bench reports error codes in the form of 4 hexadecimal digits, e.g.- `220E`.  The first byte of the error code indicates the mode the bench was in at the time of the error.  The second byte is the most important, indicating the actual error.  The mode and error codes are listed separately below.
 
-## Mode Codes
+## Modes
 
 The codes for the first byte (two digits) are:
 
@@ -19,3 +19,9 @@ The codes for the first byte (two digits) are:
 | 6x | Disc Sensor errors
 
 ## Error Codes
+
+| Category | Code | Operating Mode or Source |
+|:--------:|:----:|--------------------------|
+| Peripheral on/off| | |
+| | 00 | Failed to turn peripheral off |
+| | 00 | Failed to turn peripheral off |
