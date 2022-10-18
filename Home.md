@@ -22,7 +22,7 @@ The codes for the first byte (two digits) are:
 
 The error codes are grouped into categories:
 
-### Peripheral Control
+### 00 to 01 - Peripheral On/Off
 
 | Code | Operating Mode or Source |
 |:----:|--------------------------|
