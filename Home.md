@@ -131,3 +131,38 @@ At the end of the Zeroing operation, the bench performs a HEPA filter test and p
 | Code | Summary | Details |
 |:----:|---------|---------|
 | 28 | Dilution factor out of range | During the Zeroing HEPA filter test and measurement preparation phase, the dilution factor was outside the allowed range: 3 to 6 for NMI, or 0.1 to 3 for PTB.
+
+### 29 - Adjustment Factor
+
+The two flow sensors are calibrated in the factory, but there can always be some drift over time.  It is important that the two sensors be well matched in order to provide accurate measurement and control of the dulution factor since it is based on the ratio of the fresh air and measured gas flows.
+
+For this reason, an adjustment is made during the boot process.  Two valves are actuated to cause the flow to bypass the probe and hose and flow directly from the fresh air path to the measured gas path.  This ensures that the actual flow is the same.  The fresh air pump is turned on and the flow is brought to 0.75 sL/min.  Once the flow is stabilized, a long term average is taken for both flow sensors.  An adjustment factor is recorded to provide a correction in later measurements to make the flow readings equivalent.  The adjustment factor is the ratio of the two flow values when the actual flow should have been equal.
+
+The flow readings are expected to be reasonably close to each other, as indicated by the calculated adjustment factor being close to 1.0.  If the adjustment factor is too far from 1.0 then that would indicate a problem with the sensors, sensor calibration, pumps or plumbing of the system.
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 29 | Adjustment factor out of range | The ratio of the flow sensor readings with equal actual flow was outside of the 0.9 to 1.1 range.
+
+### 2A..2B - Leak Test
+
+The original Testo leak test was controlled by the bench.  This had some problems and went through a couple revisions before being replaced by a new "manual" leak test where the master controller has control of the decisions about when and whether the leak test passes or not, and the bench just acts as a slave to start and terminate the test by command.
+
+The original automatic Testo leak test is still available through the original AK command, but has been deprecated.
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 2A | System already tight | **Applies only to the deprecated original Testo leak test.**  This indicates that at the start of the leak test, before the pumps were turned on, the vacuum and flow conditions for passing the test were already met.  This would log an error, yet pass the test (in later versions of the firmware).  With the newer master controller controlled leak test, the test would continue (and likely pass) without setting this error.
+| 2B | Leak test timed out | **Applies only to the deprecated original Testo leak test.**  For the original test, this indicated that the leak test ran for 120 seconds after the main part of the test started, and the pass conditions (vacuums over 200 mbars, flow < 0.04 sL/min) still had not been met.  For the newer master controller controlled leak test, the timeout and test failure is reported by the master controller and new leak test API, not by the bench and its error codes.
+
+### 2C..33 Firmware Updates
+
+The firmware update process is the primary difference between the Testo NXP and Opus Nordic firmware versions.  Different AK commands are used, but as much as possible the same errors were used.
+
+Since so much of the firmware update process relies on the transfer of the firmware image and command files from the host, many of the errors that might occur are communicated through the AK error codes in the responses to individual messages.  In some cases there may be both an AK error and a logged bench error as listed below.
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 2C | Error entering the update mode | The host starts the update process with a request to enter the update mode (SUPx or RPWR commands).  This is only allowed when the bench is in certain modes and also requires that security be unlocked and that the calibration switch mode is active.  This error will be generated if any of these conditions are not met.  The bench modes that allow an update to be started are: Ready (including during warmup), Standby, Service (including Leak Test Required), Error, Shutdown.  In other words, an update request will be refused during Boot, Leak Test or Measurement modes, or if an update is already underway.
+| 2D | Update command invalid | **Testo code only.** The Testo update process sends an SUPD command to start the update process.  This error indicates an invalid parameter in the command.  The Opus Nordic process uses file system commands and any invalid parameters are reported through the AK error system.
+| 2E | Update packet invalid | The update files are transfered a packet at a time.  Each packet contains parameters to specify the file type, offset address of the packet and the packet data.  This error is set if any of the parameters is invalid.  The host may retry the packet transmission.
