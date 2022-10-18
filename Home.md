@@ -22,9 +22,9 @@ The codes for the first byte (two digits) are:
 
 The error codes are grouped into categories:
 
-### 00 to 01 - Peripheral On/Off
+### 00..01 - Peripheral On/Off
 
-| Code | Operating Mode or Source |
-|:----:|--------------------------|
-| 00 | Failed to turn peripheral off |
-| 00 | Failed to turn peripheral off |
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 00 | Failed to turn peripheral off | One or more peripherals (heater, chiller, pumps, ET/Case fan, Disc Sensor) was unable to be turned off properly.
+| 01 | Failed to turn peripheral on | One or more peripherals (heater, chiller, pumps, ET/Case fan, Disc Sensor) was unable to be turned on properly, or during a zeroing the Disc Sensor wasn't responding to a request to zero itself.
