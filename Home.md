@@ -236,6 +236,55 @@ A low RPM may indicate that the fan is failing or something is interfering with 
 | 4A | Evap Tube Fan not running | RPM outside of allowed range when control is on
 | 4B | Evap Tube control | The fan was running when the control was turned off
 
+### 4C..4E - Real Time Clock
 
+The bench keeps the time for the PNC module with a Real Time Clock chip and a coin cell battery on the module controller board.  The chip differs between the Testo NXP and Opus Nordic boards.  Because of this, error code 4C doesn't apply to the Nordic board, but it adds error code 64.
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 4C | RTC voltage low | On the Testo NXP board, this indicates that the battery supply voltage to the RTC clock chip is low.  The battery should be replaced or the clock may lose its time setting.
+| 4D | RTC set time fault | The local command to set the time was sent, but there was an error.  The time may be incorrect.
+| 4E | RTC get time fault | Reading the time from the RTC chip failed, or it returned an invalid time.
+
+### 4F..50 - FW Integrity
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 4F | Bootloader integrity | This indicates that the calculated bootloader SHA-256 hash does not match the expected value.
+| 50 | Application integrity | This indicates that the calculated application SHA-256 hash does not match the expected value.
+
+> On the Nordic module controller, the bootloader checks the application hash on boot.  If the application SHA-256 isn't correct, then the application will not start.
+
+### 51..52 - AES Encryption
+
+NOT USED
+
+### 53..55 - Temperatures
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 53 | Operating temp out of range | Set if the ambient temperature is outside of the operating range of 0 to 50℃
+| 54 | Evap Tube temp control | This error is set if the evaporation tube temperature control is active, but the temperature control is not able to be maintained.  This could indicate that the temperature is either too low or too high, or too unstable.
+| 55 | Chiller temp control | This error is set if the Peltier chiller temperature control is active, but the temperature control is not able to be maintained.  This could indicate that the temperature is either too low or too high, or too unstable.
+
+### 56..64 - Miscellaneous
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 56 | PN Sensor State | This error is set if the Disc Sensor (particle sensor) is in the wrong state for the conditions.  When the bench is Zeroing, the Disc Sensor should be in the Ready or Measure states.  When the bench is in Measurement mode, the Disc Sensor should be in the Measure state.
+| 57 | PN Sensor not responding | The Disc Sensor is not responding to local serial communications from the module controller board.
+| 58 | PN Sensor Error | The Disc Sensor is in its own Error state.  See the Disc Sensor errors for more details.
+| 59 | PN Sensor not Zeroed | The Disc Sensor was not able to perform its own zeroing function, or the zeroing failed.
+| 5A | PN Sensor No Corona Voltage | The Disc Sensor was unable to activate its corona voltage generation circuit.
+| 5B | Water in WAG | The WAG condensate trap is full and needs to be emptied.
+| 5C | PN Comm CRC Error | Each measurement value in the Disc Sensor response to the AMES command from the module controler board has its own 8 bit CRC.  This error indicates that one or more of the values had a CRC error, indicating possible data corruption.
+| 5D | Not used | The bench used to store when the last successful leak test was performed.  This indicated that reading that data failed.  This function is now take care of by the Opus master controller board.
+| 5E | Not used | The bench used to store when the last successful leak test was performed.  This indicated that writing that data failed.  This function is now take care of by the Opus master controller board.
+| 5F | Max Acquire cycle time exceeded | The acquisition of each type of sensor data is managed by an acquisition task loop, with each sensor read at different times and rates.  Sometimes the period between measurements gets stretched due to other time consuming operations.  This error indicates that one of the periods exceeded the desired maximum time for that sensor.
+| 60 | Max Control cycle time exceeded | Similar to the sensor acquisition loop, a control task manages four different control functions, the two flows controlled by the pumps, the evaporation tube heater temperature, and the Peltier chiller temperature.  Each of these operates on a different time period that may get stretched when the processor is busy with other time consuming operations.  This error indicates that one of the periods exceeded the desired maximum time for that control.
+| 61 | Eventlogger is full | The event logger maintains a timestamped log of relevant historical events such as calibration/adjustment dates, when the RTC clock is set or changed, when new firmware is installed, etc.  Unlike the error log which acts like a FIFO (first in, first out) buffer to keep the last N errors, the event logger may eventually become full and be unable to accept any more entries.  When this happens the log must be cleared by factory or service personnel.
+| 62 | Eventlogger hash error | The event logger integrity is checked by comparing a calculated checksum to the stored checksum.  This error indicates that the checksum test failed, so the event logger data may be corrupted.
+| 63 | Zero Drift Test failed | Set if a zero drift test was performed during the zeroing before a measurement and the zero drift test failed.
+| 64 | RTC time questionable | **(Nordic module controller board only)**  This error is set if the Real Time Clock chip has lost power at any time since the time was last set.  This can occur if the battery was removed for too long, if the battery is low, or if the time has not been set since a new battery was installed.  The time reported by the RTC when this error is set may not be reliable.  Setting the time will clear the RTC bit flag that sets this error.
 
 - [ ] Add prefixes for Disc sensor codes
