@@ -245,6 +245,7 @@ The bench keeps the time for the PNC module with a Real Time Clock chip and a co
 | 4C | RTC voltage low | On the Testo NXP board, this indicates that the battery supply voltage to the RTC clock chip is low.  The battery should be replaced or the clock may lose its time setting.
 | 4D | RTC set time fault | The local command to set the time was sent, but there was an error.  The time may be incorrect.
 | 4E | RTC get time fault | Reading the time from the RTC chip failed, or it returned an invalid time.
+| 64 | RTC time questionable | **(Nordic module controller board only)**  This error is set if the Real Time Clock chip has lost power at any time since the time was last set.  This can occur if the battery was removed for too long, if the battery is low, or if the time has not been set since a new battery was installed.  The time reported by the RTC when this error is set may not be reliable.  Setting the time will clear the RTC bit flag that sets this error.
 
 ### 4F..50 - FW Integrity
 
