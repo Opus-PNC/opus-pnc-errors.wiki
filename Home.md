@@ -43,7 +43,7 @@ The variable speed pump is PWM controlled by a firmware control loop that adjust
 | 05 | Invalid value | The flow sensor used to regulate the pump was not providing a valid measurement.
 | 06 | General error | Unspecified control error
 | 07 | Not initialized | The pump control loop was not initialized, so it was unable to control the pump.  This is a firmware error, and should not happen in a production unit.
-| 08 | Failed to turn off | Not used.  See error code 00.
+| 08 | Turn off failed | Not used.  See error code 00.
 | 09 | PWM setting failed | Not used.  See error code 01.
 
 ### 0A..11 - Measured Gas Pump
@@ -58,7 +58,7 @@ The variable speed pump is PWM controlled by a firmware control loop that adjust
 | 0D | Invalid value | The flow sensor used to regulate the pump was not providing a valid measurement.
 | 0E | General error | Unspecified control error
 | 0F | Not initialized | The pump control loop was not initialized, so it was unable to control the pump.  This is a firmware error, and should not happen in a production unit.
-| 10 | Failed to turn off | Not used.  See error code 00.
+| 10 | Turn off failed | Not used.  See error code 00.
 | 11 | PWM setting failed | Not used.  See error code 01.
 
 ### 12..18 - Evap Tube Heater
@@ -73,7 +73,7 @@ The evaporation tube heater ensures that any moisture in the sample gas is in a 
 | 15 | Invalid value | The temperature sensor circuit was not providing a valid measurement, so the heater control was unable to operate correctly.
 | 16 | General error | Unspecified control error
 | 17 | Not initialized | The heater firmware control loop was not initialized, so it was unable to control the temperature.  This is a firmware error, and should not happen in a production unit.
-| 18 | Failed to turn off | Not used.  See error code 00.
+| 18 | Turn off failed | Not used.  See error code 00.
 
 ### 19..1F - Peltier Chiller
 
@@ -87,7 +87,7 @@ The Peltier chiller is kept at a cold temperature in order to dry the incoming f
 | 1C | Invalid value | The temperature sensor circuit was not providing a valid measurement, so the chiller control was unable to operate correctly.
 | 1D | General error | Unspecified control error
 | 1E | Not initialized | The chiller firmware control loop was not initialized, so it was unable to control the temperature.  This is a firmware error, and should not happen in a production unit.
-| 1F | Failed to turn off | Not used.  See error code 00.
+| 1F | Turn off failed | Not used.  See error code 00.
 
 ### 20..21 - Pressure Sensors
 
@@ -155,7 +155,7 @@ The original automatic Testo leak test is still available through the original A
 | 2A | System already tight | **Applies only to the deprecated original Testo leak test.**  This indicates that at the start of the leak test, before the pumps were turned on, the vacuum and flow conditions for passing the test were already met.  This would log an error, yet pass the test (in later versions of the firmware).  With the newer master controller controlled leak test, the test would continue (and likely pass) without setting this error.
 | 2B | Leak test timed out | **Applies only to the deprecated original Testo leak test.**  For the original test, this indicated that the leak test ran for 120 seconds after the main part of the test started, and the pass conditions (vacuums over 200 mbars, flow < 0.04 sL/min) still had not been met.  For the newer master controller controlled leak test, the timeout and test failure is reported by the master controller and new leak test API, not by the bench and its error codes.
 
-### 2C..33 Firmware Updates
+### 2C..33 - Firmware Updates
 
 The firmware update process is the primary difference between the Testo NXP and Opus Nordic firmware versions.  Different AK commands are used, but as much as possible the same errors were used.
 
@@ -166,3 +166,76 @@ Since so much of the firmware update process relies on the transfer of the firmw
 | 2C | Error entering the update mode | The host starts the update process with a request to enter the update mode (SUPx or RPWR commands).  This is only allowed when the bench is in certain modes and also requires that security be unlocked and that the calibration switch mode is active.  This error will be generated if any of these conditions are not met.  The bench modes that allow an update to be started are: Ready (including during warmup), Standby, Service (including Leak Test Required), Error, Shutdown.  In other words, an update request will be refused during Boot, Leak Test or Measurement modes, or if an update is already underway.
 | 2D | Update command invalid | **Testo code only.** The Testo update process sends an SUPD command to start the update process.  This error indicates an invalid parameter in the command.  The Opus Nordic process uses file system commands and any invalid parameters are reported through the AK error system.
 | 2E | Update packet invalid | The update files are transfered a packet at a time.  Each packet contains parameters to specify the file type, offset address of the packet and the packet data.  This error is set if any of the parameters is invalid.  The host may retry the packet transmission.
+| 2F | Invalid state | A firmware update file packet was received and refused because the bench was not in an update mode.
+| 30 | Invalid length | The length or offset of a file packet was invalid because it would place the data outside of the indicated size of the whole update file.
+| 31 | Invalid Data Checksum | The SHA-256 hash of the received update file doesn't match the expected checksum.
+| 32 | Update File Write Failed | Writing the firmware update file to the file memory in the bench failed.
+| 33 | Update FW Type Check Failed | Each firmware update file has a type identifier that is checked to make sure it matches the hardware (circuit board) that it will be installed on, and that it is the right type (e.g.- LR vs. NLR code for the module controller board).
+
+### 34..3D - AK Communication
+
+These errors were used more in early Testo NXP code, but these have been largely abandoned in favor of using the more standard (and more efficient) AK error codes in the message response instead.  Only the buffer overflow error is still in use.  See the AK error code list in the AK protocol API documents.
+
+| Code | Summary |
+|:----:|---------|
+| 34 | AK CRC Error
+| 35 | Unknown AK command
+| 36 | AK command not currently allowed
+| 37 | AK command exec error
+| 38 | AK command forwarding error
+| 39 | AK command syntax error
+| 3A | AK command channel error
+| 3B | AK command buffer overrun
+| 3C | AK command general error
+| 3D | AK command decode error
+
+### 3E - Adjustment Checksum
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 3E | Adjustment data checksum | Each group of adjustment/calibration data (e.g.- flow adjustment data, PN adjustments) stored in non-volatile memory is protected by a separate checksum.  This error indicates that at least one area was found with a mismatched checksum, indicating that the data hasn't been set yet, or has been corrupted.
+
+### 3F..45 - Press., Temp Sensors
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 3F | Pressure Diff | During initialization (boot) the two pressure sensors (fresh air path and measured gas path) are assumed to both be reading atmospheric pressure.  This error will be set if the difference between the two sensors exceeds 10 mbar (hPa).
+| 40 | NTC 10K out of range | The Peltier chiller reference junction temperature and PCB temperature is sensed by a 10K thermistor.  This error is set during boot if the resistance is outside of the range of 2.253K to 79.6K (equivalent to -15 to +60℃).  This most likely indicates a failed sensor or connection.
+| 41 | NTC 5K out of range | The ambient temperature is sensed by a 5K thermistor.  This error is set during boot if the resistance is outside of the range of 1.8K to 36.486K (equivalent to -15 to +50℃).  This most likely indicates a failed sensor or connection.
+| 42 | PT1000 out of range | The evaporation tube temperature is sensed by a PT1000 RTD device.  This error is set during boot if the resistance is outside of the range of 940 to 2013 ohms (equivalent to -15 to +270℃).  This most likely indicates a failed sensor or connection.
+| 43 | Humidity out of range | At boot, the humidity sensor was reporting a relative humidity outside of the range of 0 to 90%, or an invalid value.
+| 44 | Humidity temp out of range | The humidity sensor has its own internal temperature sensor for use in the relative humidity calculations and temperature corrections.  This error indicates that the humidity sensor was reporting a temperature outside the range of -10 to +60℃, or an invalid value.
+| 45 | Temp difference too high | The humidity sensor's reported temperature is compare to the separate ambient temperature sensor.  This error is set if the difference exceeds 18℃.
+
+### 46..4B - Fans
+
+There are three fans in the bench:
+
+- Evaporation Tube / Case Fan - A larger fan with 3 speed settings
+- Gas Chiller Fan - Small on/off fan for cooling the Peltier heat exchanger
+- Disc Sensor Fan - Small on/off fan for cooling the Disc Sensor assembly
+
+All of the fans have a tachometer signal for checking that they are running properly.  If the speeds go outside of the ranges below when they are supposed to be running, an error is set.  Note that the Testo NXP code incorrectly calculates the RPM (about 70% lower than actual), so it has lower ranges.  The Opus Nordic firmware correctly calculates the RPMs.
+
+A low RPM may indicate that the fan is failing or something is interfering with the fan blades.  An excessive speed may indicate that the air flow path is blocked.
+
+| Fan | Setting | Testo NXP RPMs | Opus Nordic RPMs |
+|-----|:-------:|:--------------:|:----------------:|
+| Chiller | On | 2500 to 5200 | 3550 to 7450 |
+| Disc    | On | 2500 to 5200 | 3550 to 7450 |
+| Evap Tube | Low  | 2000 to 5500 | 2800 to 8300 |
+|           | Med  | 3000 to 5500 | 4200 to 8300 |
+|           | High | 3500 to 5500 | 5000 to 8300 |
+
+| Code | Summary | Details |
+|:----:|---------|---------|
+| 46 | Disc Fan not running | RPM outside of allowed range when control is on
+| 47 | Disc Fan control | The fan was running when the control was turned off
+| 48 | Chiller Fan not running | RPM outside of allowed range when control is on
+| 49 | Chiller Fan control | The fan was running when the control was turned off
+| 4A | Evap Tube Fan not running | RPM outside of allowed range when control is on
+| 4B | Evap Tube control | The fan was running when the control was turned off
+
+
+
+- [ ] Add prefixes for Disc sensor codes
