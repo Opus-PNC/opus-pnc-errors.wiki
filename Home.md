@@ -195,7 +195,7 @@ These errors were used more in early Testo NXP code, but these have been largely
 |:----:|---------|---------|
 | 3E | Adjustment data checksum | Each group of adjustment/calibration data (e.g.- flow adjustment data, PN adjustments) stored in non-volatile memory is protected by a separate checksum.  This error indicates that at least one area was found with a mismatched checksum, indicating that the data hasn't been set yet, or has been corrupted.
 
-### 3F..45 - Press., Temp Sensors
+### 3F..45 - Press/Temp Sensors
 
 | Code | Summary | Details |
 |:----:|---------|---------|
