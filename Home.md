@@ -287,4 +287,63 @@ NOT USED
 | 63 | Zero Drift Test failed | Set if a zero drift test was performed during the zeroing before a measurement and the zero drift test failed.
 | 64 | RTC time questionable | **(Nordic module controller board only)**  This error is set if the Real Time Clock chip has lost power at any time since the time was last set.  This can occur if the battery was removed for too long, if the battery is low, or if the time has not been set since a new battery was installed.  The time reported by the RTC when this error is set may not be reliable.  Setting the time will clear the RTC bit flag that sets this error.
 
-- [ ] Add prefixes for Disc sensor codes
+### 96..CB - Disc Sensor Errors
+
+This section includes Disc Sensor errors that the module controller board merges with its own errors for reporting by the `AFEH` and `AFET` commands.  This section does not have the detail that the previous sections have because the Disc Sensor source code was not examined to get that detail.  The descriptions below are taken directly from the comments in the original Testo module controller firmware.
+
+| Code | Summary |
+|:----:|---------|
+| 96 | No pending error |
+| 97 | CRC16 error in command string |
+| 98 | Error in command data |
+| 99 | Command not allowed now |
+| 9A | Command with one or more invalid parameters |
+| 9B | Checksum in EEPROM wrong |
+| 9C | General Eeprom error (e.g. read/write error) |
+| 9D | Invalid entry found in EEPROM |
+| 9E | Filter current too high for zeroing |
+| 9F | Diffusion current too high for zeroing |
+| A0 | General zeroing error |
+| A1 | An ADC input voltage is outside of the supply and measurement range |
+| A2 | Stack overflow, firmware erroneous |
+| A3 | Controller exception, firmware erroneous |
+| A4 | Assertion detected, firmware erroneous |
+| A5 | Dummy error for testing |
+| A6 | Alternative dummy error for testing |
+| A7 | Supply Voltage Vsupply out of tolerance |
+| A8 | Voltage 5V out of tolerance |
+| A9 | Voltage 8V out of tolerance |
+| AA | Voltage -14V out of tolerance |
+| AB | Voltage -8V out of tolerance |
+| AC | Voltage -12V out of tolerance |
+| AD | Voltage DVDD out of tolerance |
+| AE | Voltage AVDD out of tolerance |
+| AF | Voltage Feedback Trafo out of tolerance |
+| B0 | Corona Voltage reached Warning value  |
+| B1 | Corona Voltage above maxmimum value |
+| B2 | Relative Humidity in Corona Chamber above maximum value |
+| B3 | Commanded Temperature target value is out of range |
+| B4 | Current Temperature value is out of range |
+| B5 | Actual Temperature value did not reach target window in maximum time |
+| B6 | General Temperature control error |
+| B7 | Commanded Ioncurrent target value is out of range |
+| B8 | Current Ioncurrent value is out of range |
+| B9 | Actual Ioncurrent value did not reach target window in maximum time |
+| BA | General Ioncurrent control error |
+| BB | Wrong Mainboard Hardware Type |
+| BC | Wrong Mainboard Hardware Revision |
+| BD | Wrong Electrometer Hardware Type |
+| BE | Wrong Electrometer Hardware Revision |
+| BF | Particle adjust data invalid |
+| C0 | Mainboard settings invalid |
+| C1 | Electrometer adjust data invalid |
+| C2 | Filter current drift too high for zeroing |
+| C3 | Diffusion current drift too high for zeroing |
+| C4 | Filter current noise too high for zeroing |
+| C5 | Diffusion current noise too high for zeroing |
+| C6 | Ion current out of tolerance at working point |
+| C7 | Invalid device state |
+| C8 | Bootloader Checksum not correct |
+| C9 | Firmware Checksum not correct |
+| CA | Password sent for granting permission is wrong |
+| CB | Controller's Flash is protected and thus no update possible |
