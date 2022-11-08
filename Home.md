@@ -319,9 +319,9 @@ This section includes Disc Sensor errors that the module controller board merges
 | AC | Voltage -12V out of tolerance |
 | AD | Voltage DVDD out of tolerance |
 | AE | Voltage AVDD out of tolerance |
-| AF | Voltage Feedback Trafo out of tolerance |
+| AF | Voltage Feedback Trafo (Transformer) out of tolerance |
 | B0 | Corona Voltage reached Warning value  |
-| B1 | Corona Voltage above maxmimum value |
+| B1 | Corona Voltage above maximum value |
 | B2 | Relative Humidity in Corona Chamber above maximum value |
 | B3 | Commanded Temperature target value is out of range |
 | B4 | Current Temperature value is out of range |
